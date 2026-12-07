@@ -94,9 +94,17 @@ def scrape_competition(
         # Clé (domicile, extérieur) seule : la page de poule ne répète pas la
         # date sur chaque match d'une section, seul le premier l'a.
         known = {(m.home_team, m.away_team) for m in results}
+        upcoming_by_key = {(m.home_team, m.away_team): m for m in upcoming}
         for extra in parse_poule_recent_results(resultats_html, config.team_name):
             key = (extra.home_team, extra.away_team)
             if key not in known:
+                # La journée en cours de la page de poule ne donne ni numéro
+                # de journée ni heure lisible : on les reprend du calendrier
+                # de la fiche équipe, qui liste encore ce match comme à venir.
+                planned = upcoming_by_key.get(key)
+                if planned is not None:
+                    extra.journee = extra.journee or planned.journee
+                    extra.heure = extra.heure or planned.heure
                 results.append(extra)
                 known.add(key)
         upcoming = [m for m in upcoming if (m.home_team, m.away_team) not in known]

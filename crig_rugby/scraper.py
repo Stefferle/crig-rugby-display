@@ -267,7 +267,15 @@ def parse_poule_recent_results(resultats_html: str, team_name: str) -> list[Matc
     "Journée en cours"/"Journée suivante" — voir `parse_poule_preview`) sans
     que la fiche équipe du club suivi ait encore synchronisé le score. Ne
     retourne que les matchs du club suivi, pour compléter `results` au
-    besoin dans `pipeline.scrape_competition`."""
+    besoin dans `pipeline.scrape_competition`.
+
+    La journée en cours n'a pas de titre "Journée N" : son <h2> contient le
+    lien "Consulter le classement" et le menu déroulant des journées
+    (constaté le 07/12/2026 en U18, J7). Elle mélange des matchs joués
+    (`teamGames`, score renseigné) et pas encore joués (`teamCalendar`, score
+    vide). Dans une section sans numéro, on ne garde donc que les matchs dont
+    les deux scores sont présents, sans numéro de journée (le pipeline le
+    reprend du calendrier de la fiche équipe)."""
     soup = BeautifulSoup(resultats_html, "html.parser")
     base = _effective_base(soup, BASE_SITE_URL)
     results: list[Match] = []
@@ -275,14 +283,15 @@ def parse_poule_recent_results(resultats_html: str, team_name: str) -> list[Matc
         heading = section.find("h2")
         title = heading.get_text(strip=True) if heading else ""
         section_match = _JOURNEE_SECTION_RE.match(title)
-        if not section_match:
-            continue
         for match in _parse_team_games(section, base):
-            if team_name in (match.home_team, match.away_team):
-                match.played = True
-                if not match.journee:
-                    match.journee = f"J{section_match.group(1)}"
-                results.append(match)
+            if team_name not in (match.home_team, match.away_team):
+                continue
+            if section_match is None and (match.home_score is None or match.away_score is None):
+                continue
+            match.played = True
+            if not match.journee and section_match is not None:
+                match.journee = f"J{section_match.group(1)}"
+            results.append(match)
     return results
 
 

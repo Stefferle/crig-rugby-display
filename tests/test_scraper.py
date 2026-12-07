@@ -6,6 +6,9 @@ de la saison 2026-2027 (13/09/2026) : aucun match n'y est encore joué.
 J1 à J4 joués) après que le site a changé la structure de la fiche équipe
 (classes `eqL`/`eqR` + `score-home`/`score-away`, comme la page de poule, au
 lieu de l'ancien `team_left`/`team_right`).
+`juniors_u18_resultats.html` a été téléchargée le 07/12/2026 (page de poule
+U18, J7 en cours, partiellement jouée) : la journée en cours n'y porte pas de
+titre "Journée N".
 """
 
 from pathlib import Path
@@ -13,6 +16,7 @@ from pathlib import Path
 from crig_rugby.scraper import (
     find_classement_url,
     parse_poule_preview,
+    parse_poule_recent_results,
     parse_standings,
     parse_team_page,
 )
@@ -99,3 +103,31 @@ def test_parse_team_page_calendar():
     assert first_upcoming.away_team == "Illkirch Graffenstaden"
     assert first_upcoming.heure == "15:15"
     assert first_upcoming.played is False
+
+
+def test_parse_poule_recent_results_includes_current_journee():
+    """Le Massif Central - Illkirch de la J7 (journée en cours, section sans
+    titre "Journée N") doit être repris dès que son score est publié."""
+    html = _read("juniors_u18_resultats.html")
+    results = parse_poule_recent_results(html, "Illkirch Graffenstaden")
+
+    current = [m for m in results if m.home_team == "Massif Central"]
+    assert len(current) == 1
+    match = current[0]
+    assert match.away_team == "Illkirch Graffenstaden"
+    assert (match.home_score, match.away_score) == ("0", "66")
+    assert match.date_label == "samedi 5 décembre 2026"
+    assert match.played is True
+    assert match.journee is None  # complété par le pipeline
+
+    # Les journées numérotées restent reprises, avec leur numéro.
+    j6 = [m for m in results if m.journee == "J6"]
+    assert len(j6) == 1 and j6[0].away_team == "Paris Université Club"
+
+
+def test_parse_poule_recent_results_ignores_unplayed_matches():
+    """La journée suivante (scores vides) ne doit rien produire."""
+    html = _read("juniors_u18_resultats.html")
+    results = parse_poule_recent_results(html, "Illkirch Graffenstaden")
+    assert all(m.home_score is not None and m.away_score is not None for m in results)
+    assert not any(m.away_team == "Epernay - Reims" for m in results)
