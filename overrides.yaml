@@ -103,6 +103,18 @@ overrides:
      away_team: "Illkirch Graffenstaden"
      inverser: true
 
+   # Drusenheim forfait pour l'aller (11/10/2026) et le retour (10/01/2027) :
+   # victoire 25-0 du CRIG, pas encore saisie sur le site
+   - slug: r3
+     home_team: "Drusenheim"
+     away_team: "Illkirch Graffenstaden"
+     score: "0-25"
+
+   - slug: r3
+     home_team: "Illkirch Graffenstaden"
+     away_team: "Drusenheim"
+     score: "25-0"
+
   # - slug: fb
   #   home_team: "Villefranche Sur Saone"
   #   away_team: "Illkirch Graffenstaden"
