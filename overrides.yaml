@@ -76,6 +76,18 @@ overrides:
      away_team: "Grenoble UC - Saint Martin D'heres"
      heure: "13:30"
 
+   - slug: fb
+     home_team: "Illkirch Graffenstaden"
+     away_team: "Villefranche Sur Saone"
+     date_label: "samedi 9 janvier 2027"
+     heure: "18:30"
+
+   - slug: f2
+     home_team: "Illkirch Graffenstaden"
+     away_team: "Villefranche Sur Saone"
+     date_label: "samedi 9 janvier 2027"
+     heure: "20:15"
+
    # aller et retour inversés : aller (15/11/2026) joué à Saverne,
    # retour (07/03/2027) joué à Illkirch
    # Le site garde Illkirch-Saverne 25-23 mais a saisi le score dans
