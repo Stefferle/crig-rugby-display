@@ -145,23 +145,41 @@ exclusions_classement:
 # - points : ex. -2 ou 3
 
 ajustements_points:
-   - slug: r3
-     equipe: "Illkirch Graffenstaden"
-     points: -2
-
+   # R3 : Drusenheim forfait général (décembre 2026). Ajustements calculés
+   # pour retrouver le classement officiel du 18/12/2026 (forfaits compris)
+   # à partir des points du site scrapés le même jour (entre parenthèses) :
+   # Wolxheim (Mutzig Ovalie Molsheim) 43, Saverne 36, Saint Dié 36,
+   # Illkirch 32, Lauterbourg 30, Sélestat 15, Sarreguemines 8, Drusenheim -28.
+   # Tout est à retirer dès que le site affiche ce classement, sinon les
+   # points seraient comptés deux fois.
    - slug: r3
      equipe: "Wolxheim"
-     points: +1
-
-   - slug: r3
-     equipe: "Lauterbourg"
-     points: +1
-
-   - slug: r3
-     equipe: "Saint Dié"
-     points: -2
+     points: +13      # (30) -> 43
 
    - slug: r3
      equipe: "Saverne"
-     points: +3
-     
+     points: +14      # (22) -> 36
+
+   - slug: r3
+     equipe: "Saint Dié"
+     points: +7       # (29) -> 36
+
+   - slug: r3
+     equipe: "Illkirch Graffenstaden"
+     points: +4       # (28) -> 32
+
+   - slug: r3
+     equipe: "Lauterbourg"
+     points: +7       # (23) -> 30
+
+   - slug: r3
+     equipe: "Selestat"
+     points: +10      # (5) -> 15
+
+   - slug: r3
+     equipe: "Sarreguemines"
+     points: +8       # (0) -> 8
+
+   - slug: r3
+     equipe: "Drusenheim"
+     points: -39      # (11) -> -28
